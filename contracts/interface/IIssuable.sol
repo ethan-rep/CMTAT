@@ -20,7 +20,6 @@ pragma solidity ^0.5.3;
 
 interface IIssuable {
   function issue(uint256 value) external;
-  function redeem(uint256 value) external;
   /**
   * Purpose:
   * This event is emitted when new tokens are issued.
@@ -28,12 +27,4 @@ interface IIssuable {
   * @param value - amount of newly issued tokens
   */
   event LogIssued(uint256 value);
-
-  /**
-  * Purpose:
-  * This event is emitted when tokens are redeemed.
-  *
-  * @param value - amount of redeemed tokens
-  */
-  event LogRedeemed(uint256 value);
 }
