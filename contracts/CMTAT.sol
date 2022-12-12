@@ -15,6 +15,7 @@ import "./modules/wrapper/PauseModule.sol";
 import "./modules/wrapper/ValidationModule.sol";
 import "./modules/wrapper/MetaTxModule.sol";
 import "./modules/wrapper/SnapshotModule.sol";
+import "./modules/security/OnlyDelegateCallModule.sol";
 import "./interfaces/IRuleEngine.sol";
 
 contract CMTAT is
@@ -27,22 +28,35 @@ contract CMTAT is
     EnforcementModule,
     ValidationModule,
     MetaTxModule,
-    SnasphotModule
+    SnasphotModule,
+    OnlyDelegateCallModule
 {
+     bool public deployedWithProxy;
+
     /// @custom:oz-upgrades-unsafe-allow constructor
-    constructor(
-        address forwarder
+    constructor(address forwarder, bool deployedWithProxy_, address owner, string memory name, string memory symbol, string memory tokenId, string memory terms
     ) MetaTxModule(forwarder) {
+         if(!deployedWithProxy_){
+            // Initialize the contract to avoid front-running
+            // Warning : do not initialize the proxy
+            initialize(deployedWithProxy_, owner, name, symbol,tokenId, terms);
+         }else{
+            // Initialize the variable for the implementation
+            deployedWithProxy = true;
+            // Disable the possibility to initialize the implementation
+            _disableInitializers();
+         }   
     }
 
     function initialize(
+        bool deployedWithProxy_,
         address owner,
         string memory name,
         string memory symbol,
         string memory tokenId,
         string memory terms
     ) public initializer {
-        __CMTAT_init(owner, name, symbol, tokenId, terms);
+        __CMTAT_init(deployedWithProxy_, owner, name, symbol, tokenId, terms);
     }
 
     /**
@@ -52,6 +66,7 @@ contract CMTAT is
      * See {ERC20-constructor}.
      */
     function __CMTAT_init(
+        bool deployedWithProxy_,
         address owner,
         string memory name,
         string memory symbol,
@@ -65,10 +80,12 @@ contract CMTAT is
         __Pausable_init_unchained();
         __Enforcement_init_unchained();
         __Snapshot_init_unchained();
-        __CMTAT_init_unchained(owner);
+        __CMTAT_init_unchained(deployedWithProxy_, owner);
     }
 
-    function __CMTAT_init_unchained(address owner) internal onlyInitializing {
+
+    function __CMTAT_init_unchained(bool deployedWithProxy_, address owner) internal onlyInitializing {
+        deployedWithProxy = deployedWithProxy_;
         _grantRole(DEFAULT_ADMIN_ROLE, owner);
         _grantRole(ENFORCER_ROLE, owner);
         _grantRole(MINTER_ROLE, owner);
@@ -96,7 +113,7 @@ contract CMTAT is
     }
 
     /// @custom:oz-upgrades-unsafe-allow selfdestruct
-    function kill() public onlyRole(DEFAULT_ADMIN_ROLE) {
+    function kill() public onlyRole(DEFAULT_ADMIN_ROLE) onlyDelegateCall(deployedWithProxy) {
         selfdestruct(payable(_msgSender()));
     }
 
