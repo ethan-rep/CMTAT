@@ -29,7 +29,6 @@ contract CMTAT is
     EnforcementModule,
     ValidationModule,
     MetaTxModule,
-    SnapshotModule,
     ERC20BaseModule,
     DebtBaseModule,
     CreditEvents
@@ -137,7 +136,11 @@ contract CMTAT is
 
         /* Internal Modules */
         __Enforcement_init_unchained();
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         __Snapshot_init_unchained();
+        */
         __Validation_init_unchained(ruleEngine);
 
         /* Wrapper */
@@ -151,7 +154,12 @@ contract CMTAT is
         // PauseModule_init_unchained is called before ValidationModule_init_unchained due to inheritance
         __PauseModule_init_unchained();
         __ValidationModule_init_unchained();
+
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         __SnasphotModule_init_unchained();
+        */
 
         /* Other modules */
         __DebtBaseModule_init_unchained();
@@ -197,15 +205,26 @@ contract CMTAT is
         return ERC20BaseModule.transferFrom(sender, recipient, amount);
     }
 
+    /*
+    @dev 
+    SnapshotModule:
+    - override SnapshotModuleInternal if you add the SnapshotModule
+    e.g. override(SnapshotModuleInternal, ERC20Upgradeable)
+    - remove the keyword view
+    */
     function _beforeTokenTransfer(
         address from,
         address to,
         uint256 amount
-    ) internal override(SnapshotModuleInternal, ERC20Upgradeable) {
+    ) internal override(ERC20Upgradeable) view {
         require(!paused(), "CMTAT: token transfer while paused");
         require(!frozen(from), "CMTAT: token transfer while frozen");
 
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         SnapshotModuleInternal._beforeTokenTransfer(from, to, amount);
+        */
 
         require(
             validateTransfer(from, to, amount),
