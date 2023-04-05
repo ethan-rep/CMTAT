@@ -5,12 +5,17 @@ pragma solidity ^0.8.17;
 // required OZ imports here
 import "../../openzeppelin-contracts-upgradeable/contracts/proxy/utils/Initializable.sol";
 import "../../openzeppelin-contracts-upgradeable/contracts/utils/ContextUpgradeable.sol";
+
 import "./wrapper/mandatory/BaseModule.sol";
 import "./wrapper/mandatory/BurnModule.sol";
 import "./wrapper/mandatory/MintModule.sol";
 import "./wrapper/mandatory/EnforcementModule.sol";
 import "./wrapper/mandatory/ERC20BaseModule.sol";
-import "./wrapper/mandatory/SnapshotModule.sol";
+/*
+SnapshotModule:
+Add this import in case you add the SnapshotModule
+import "./wrapper/optional/SnapshotModule.sol";
+*/
 import "./wrapper/mandatory/PauseModule.sol";
 import "./wrapper/optional/ValidationModule.sol";
 import "./wrapper/optional/MetaTxModule.sol";
@@ -29,8 +34,8 @@ abstract contract CMTAT_BASE is
     EnforcementModule,
     ValidationModule,
     MetaTxModule,
-    SnapshotModule,
     ERC20BaseModule,
+    // SnapshotModule,
     DebtBaseModule,
     CreditEvents
 {
@@ -89,7 +94,11 @@ abstract contract CMTAT_BASE is
 
         /* Internal Modules */
         __Enforcement_init_unchained();
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         __Snapshot_init_unchained();
+        */
         __Validation_init_unchained(ruleEngine);
 
         /* Wrapper */
@@ -103,7 +112,12 @@ abstract contract CMTAT_BASE is
         // PauseModule_init_unchained is called before ValidationModule_init_unchained due to inheritance
         __PauseModule_init_unchained();
         __ValidationModule_init_unchained();
+
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         __SnasphotModule_init_unchained();
+        */
 
         /* Other modules */
         __DebtBaseModule_init_unchained();
@@ -149,14 +163,25 @@ abstract contract CMTAT_BASE is
         return ERC20BaseModule.transferFrom(sender, recipient, amount);
     }
 
+    /*
+    @dev 
+    SnapshotModule:
+    - override SnapshotModuleInternal if you add the SnapshotModule
+    e.g. override(SnapshotModuleInternal, ERC20Upgradeable)
+    - remove the keyword view
+    */
     function _beforeTokenTransfer(
         address from,
         address to,
         uint256 amount
-    ) internal override(SnapshotModuleInternal, ERC20Upgradeable) {
+    ) internal override(ERC20Upgradeable) view {
         require(ValidationModule.validateTransfer(from, to, amount), "CMTAT: transfer rejected by validation module");
         // We call the SnapshotModule only if the transfer is valid
+        /*
+        SnapshotModule:
+        Add this call in case you add the SnapshotModule
         SnapshotModuleInternal._beforeTokenTransfer(from, to, amount);
+        */
     }
 
     /** 
