@@ -4,17 +4,19 @@ pragma solidity ^0.8.20;
 import "@openzeppelin/contracts/proxy/beacon/BeaconProxy.sol";
 
 import '@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol';
-import "./proxy/Beacon.sol";
 import "../CMTAT_PROXY.sol";
+import "../modules/CMTAT_BASE.sol";
 import '@openzeppelin/contracts/access/AccessControl.sol';
 contract CMTAT_BEACON_FACTORY is AccessControl {
-    /// @dev Role to deploy CMTAT
-    bytes32 public constant CMTAT_DEPLOYER = keccak256("CMTAT_DEPLOYER ");
+    // Private
     mapping(uint256 => address) private cmtats;
+    uint256 private cmtatCounterId;
+    // public
+    /// @dev Role to deploy CMTAT
+    bytes32 public constant CMTAT_DEPLOYER_ROLE = keccak256("CMTAT_DEPLOYER_ROLE");
+    UpgradeableBeacon public immutable beacon;
     address[] public cmtatsList;
-    uint256 cmtatID;
-    UpgradeableBeacon immutable beacon;
-    event CMTAT(address indexed CMTAT, uint256);
+    event CMTAT(address indexed CMTAT, uint256 id);
 
     /**
     * @param implementation_ contract implementation
@@ -24,11 +26,14 @@ contract CMTAT_BEACON_FACTORY is AccessControl {
     constructor(address implementation_, address factoryAdmin, address beaconOwner) {
         beacon = new UpgradeableBeacon(implementation_, beaconOwner);
         _grantRole(DEFAULT_ADMIN_ROLE, factoryAdmin);
-        _grantRole(CMTAT_DEPLOYER, factoryAdmin);
+        _grantRole(CMTAT_DEPLOYER_ROLE, factoryAdmin);
     }
 
+    /**
+    * @notice deploy CMTAT with a beacon proxy
+    * 
+    */
     function deployCMTAT(
-        address forwarderIrrevocable,
         // CMTAT function initialize
         address admin,
         IAuthorizationEngine authorizationEngineIrrevocable,
@@ -40,11 +45,11 @@ contract CMTAT_BEACON_FACTORY is AccessControl {
         IRuleEngine ruleEngine_,
         string memory information_, 
         uint256 flag_
-    ) public onlyRole(CMTAT_DEPLOYER) returns(BeaconProxy cmtat)   {
+    ) public onlyRole(CMTAT_DEPLOYER_ROLE) returns(BeaconProxy cmtat)   {
         cmtat = new BeaconProxy(
             address(beacon),
             abi.encodeWithSelector(
-                CMTAT_PROXY(address(new CMTAT_PROXY(forwarderIrrevocable))).initialize.selector,
+                 CMTAT_PROXY(address(0)).initialize.selector,
                     admin,
                     authorizationEngineIrrevocable,
                     nameIrrevocable,
@@ -57,11 +62,11 @@ contract CMTAT_BEACON_FACTORY is AccessControl {
                     flag_
             )
         );
-        cmtats[cmtatID] = address(cmtat);
-        emit CMTAT(address(cmtat), cmtatID);
-        cmtatID++;
+        cmtats[cmtatCounterId] = address(cmtat);
+        emit CMTAT(address(cmtat), cmtatCounterId);
+        cmtatCounterId++;
         cmtatsList.push(address(cmtat));
-        return
+        return cmtat;
     }
 
     /**
@@ -70,14 +75,6 @@ contract CMTAT_BEACON_FACTORY is AccessControl {
     */
     function getAddress(uint256 cmtatID_) external view returns (address) {
         return cmtats[cmtatID_];
-    }
-
-    /**
-    * @notice get beacon address
-    * @return beacon address
-    */
-    function getBeacon() public view returns (address) {
-        return address(beacon);
     }
 
     /**
