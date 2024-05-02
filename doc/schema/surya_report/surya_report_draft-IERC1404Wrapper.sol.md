@@ -15,7 +15,7 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **IERC1404Wrapper** | Interface | IERC1404 |||
+| **IERC1404Wrapper** | Interface | IERC1404, IERC1404EnumCode |||
 | └ | validateTransfer | External ❗️ |   |NO❗️ |
 
 
