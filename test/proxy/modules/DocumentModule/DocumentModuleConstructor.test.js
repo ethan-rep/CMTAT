@@ -9,7 +9,7 @@ const {
 
 const { ZERO_ADDRESS } = require('../../../utils')
 
-describe('Standard - DocumentModule - Constructor', function () {
+describe('Proxy - DocumentModule - Constructor', function () {
   beforeEach(async function () {
     Object.assign(this, await loadFixture(fixture))
     this.documentEngineMock = await ethers.deployContract('DocumentEngineMock')
