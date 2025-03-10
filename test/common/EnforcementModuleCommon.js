@@ -15,23 +15,53 @@ const REASON_EMPTY = ethers.Typed.bytes(ethers.toUtf8Bytes(""))
 const REASON_EMPTY_EVENT = ethers.toUtf8Bytes("")
 function EnforcementModuleCommon () {
   context('Freeze', function () {
+    async function testFreeze(sender){
+       // Arrange - Assert
+       expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
+       // Act
+       this.logs = await this.cmtat
+         .connect(sender)
+         .setAddressFrozen(this.address1, true, reasonFreeze)
+       // Assert
+       expect(
+        await this.cmtat.canTransfer(this.address1, this.address2, 10)
+      ).to.equal(false)
+       expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
+       // emits a Freeze event
+       await expect(this.logs)
+         .to.emit(this.cmtat, 'AddressFrozen')
+         .withArgs(this.address1, true, sender, REASON_FREEZE_EVENT)
+    }
+
+    async function testUnfreeze(sender){
+       // Arrange
+       await this.cmtat.connect(sender).setAddressFrozen(this.address1, true, reasonFreeze)
+       // Arrange - Assert
+       expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
+       expect(
+        await this.cmtat.canTransfer(this.address1, this.address2, 10)
+      ).to.equal(false)
+       // Act
+       this.logs = await this.cmtat
+         .connect(sender)
+         .setAddressFrozen(this.address1, false, reasonUnfreeze)
+       // Assert
+       expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
+       expect(
+        await this.cmtat.canTransfer(this.address1, this.address2, 10)
+      ).to.equal(true)
+       await expect(this.logs)
+         .to.emit(this.cmtat, 'AddressFrozen')
+         .withArgs(this.address1, false, sender, REASON_UNFREEZE_EVENT)
+
+    }
     beforeEach(async function () {
       await this.cmtat.connect(this.admin).mint(this.address1, 50)
     })
 
     it('testAdminCanFreezeAddress', async function () {
-      // Arrange - Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
-      // Act
-      this.logs = await this.cmtat
-        .connect(this.admin)
-        .setAddressFrozen(this.address1, true, reasonFreeze)
-      // Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
-      // emits a Freeze event
-      await expect(this.logs)
-        .to.emit(this.cmtat, 'AddressFrozen')
-        .withArgs(this.address1, true, this.admin, REASON_FREEZE_EVENT)
+      const bindTest = testFreeze.bind(this)
+      await bindTest(this.admin)
     })
 
     it('testReasonParameterCanBeEmptyString', async function () {
@@ -54,60 +84,24 @@ function EnforcementModuleCommon () {
       await this.cmtat
         .connect(this.admin)
         .grantRole(ENFORCER_ROLE, this.address2)
-      // Arrange - Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
-      // Act
-      this.logs = await this.cmtat
-        .connect(this.address2)
-        .setAddressFrozen(this.address1, true, reasonFreeze)
-      // Act + Assert
-      // Act + Assert
-      expect(
-        await this.cmtat.canTransfer(this.address1, this.address2, 10)
-      ).to.equal(false)
-      // Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
 
-      // emits a Freeze event
-      await expect(this.logs)
-        .to.emit(this.cmtat, 'AddressFrozen')
-        .withArgs(this.address1, true,this.address2, REASON_FREEZE_EVENT)
+      const bindTest = testFreeze.bind(this)
+      await bindTest(this.address2)
     })
 
     it('testAdminCanUnfreezeAddress', async function () {
-      // Arrange
-      await this.cmtat.connect(this.admin).setAddressFrozen(this.address1, true, reasonFreeze)
-      // Arrange - Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
-      // Act
-      this.logs = await this.cmtat
-        .connect(this.admin)
-        .setAddressFrozen(this.address1, false, reasonUnfreeze)
-      // Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
-      await expect(this.logs)
-        .to.emit(this.cmtat, 'AddressFrozen')
-        .withArgs(this.address1, false, this.admin, REASON_UNFREEZE_EVENT)
+      const bindTest = testUnfreeze.bind(this)
+      await bindTest(this.admin)
     })
 
     it('testEnforcerRoleCanUnfreezeAddress', async function () {
       // Arrange
-      await this.cmtat.connect(this.admin).setAddressFrozen(this.address1, true, reasonFreeze)
       await this.cmtat
         .connect(this.admin)
         .grantRole(ENFORCER_ROLE, this.address2)
-      // Arrange - Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(true)
-      // Act
-      this.logs = await this.cmtat
-        .connect(this.address2)
-        .setAddressFrozen(this.address1, false, reasonUnfreeze)
-      // Assert
-      expect(await this.cmtat.isFrozen(this.address1)).to.equal(false)
-      // emits an Unfreeze event
-      await expect(this.logs)
-        .to.emit(this.cmtat, 'AddressFrozen')
-        .withArgs(this.address1, false, this.address2, REASON_UNFREEZE_EVENT)
+      // Act + assert
+      const bindTest = testUnfreeze.bind(this)
+      await bindTest(this.address2)
     })
 
     it('testCannotNonEnforcerFreezeAddress', async function () {
