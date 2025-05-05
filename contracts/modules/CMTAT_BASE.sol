@@ -14,8 +14,9 @@ import {ERC20BaseModule, ERC20Upgradeable} from "./wrapper/core/ERC20BaseModule.
 import {BaseModule} from "./wrapper/core/BaseModule.sol";
 import {EnforcementModule} from "./wrapper/core/EnforcementModule.sol";
 import {ERC20EnforcementModule} from "./wrapper/extensions/ERC20EnforcementModule.sol";
+import {ExtraInformationModule} from "./wrapper/extensions/ExtraInformationModule.sol";
 import {PauseModule} from "./wrapper/core/PauseModule.sol";
-import {ValidationModule, IERC1404} from "./wrapper/controllers/ValidationEngineModule.sol";
+import {ValidationModule, IERC1404} from "./wrapper/controllers/ValidationModule.sol";
 import {MetaTxModule, ERC2771ContextUpgradeable} from "./wrapper/extensions/MetaTxModule.sol";
 import {DebtModule} from "./wrapper/extensions/DebtEngineModule.sol";
 import {DocumentModule} from "./wrapper/extensions/DocumentEngineModule.sol";
@@ -26,17 +27,17 @@ import {AuthorizationModule} from "./security/AuthorizationModule.sol";
 import {ICMTATConstructor} from "../interfaces/technical/ICMTATConstructor.sol";
 import {ISnapshotEngine} from "../interfaces/engine/ISnapshotEngine.sol";
 import {Errors} from "../libraries/Errors.sol";
-
+//import {CMTATBaseCore} from "./CMTATBaseCore.sol";
 abstract contract CMTAT_BASE is
     // OpenZeppelin
     Initializable,
     ContextUpgradeable,
     // Core
     BaseModule,
-    PauseModule,
+    //PauseModule,
     ERC20MintModule,
     ERC20BurnModule,
-    EnforcementModule,
+    //EnforcementModule,
     ValidationModule,
     ERC20BaseModule,
     // Extension
@@ -44,12 +45,16 @@ abstract contract CMTAT_BASE is
     DebtModule,
     SnapshotEngineModule,
     ERC20EnforcementModule,
-    DocumentModule
+    DocumentModule,
+    ExtraInformationModule
 {  
  
-    function _checkTransfer(address from, address to, uint256 amount) internal {
-        if (!ValidationModule._operateOnTransfer(from, to, amount)) {
-            revert Errors.CMTAT_InvalidTransfer(from, to, amount);
+    function _checkTransfer(address spender, address from, address to, uint256 value) internal {
+        if(!_checkActiveBalance(from, value)){
+            revert Errors.CMTAT_InvalidTransfer(from, to, value);
+        }
+        if (!ValidationModule._operateOnTransfer(spender, from, to, value)) {
+            revert Errors.CMTAT_InvalidTransfer(from, to, value);
         }
     } 
 
@@ -148,7 +153,7 @@ abstract contract CMTAT_BASE is
         __DebtModule_init_unchained(engines_ .debtEngine);
         __ERC20EnforcementModule_init_unchained();
         /* Other modules */
-        __Base_init_unchained(baseModuleAttributes_.tokenId, baseModuleAttributes_.terms, baseModuleAttributes_.information);
+        __ExtraInformationModule_init_unchained(baseModuleAttributes_.tokenId, baseModuleAttributes_.terms, baseModuleAttributes_.information);
     }
 
     function __CMTAT_init_unchained() internal virtual onlyInitializing {
@@ -200,7 +205,7 @@ abstract contract CMTAT_BASE is
     /* ============  State Functions ============ */
     function transfer(address to, uint256 value) public virtual override returns (bool) {
          address from = _msgSender();
-        _checkTransfer(from, to, value);
+        _checkTransfer(address(0), from, to, value);
         _transfer(from, to, value);
         return true;
     }
@@ -217,11 +222,11 @@ abstract contract CMTAT_BASE is
         override(ERC20Upgradeable, ERC20BaseModule)
         returns (bool)
     {
-        _checkTransfer(from, to, value);
+        _checkTransfer(_msgSender(), from, to, value);
         return ERC20BaseModule.transferFrom(from, to, value);
     }
 
-    function approve(address spender, uint256 value) public override virtual returns (bool) {
+   /* function approve(address spender, uint256 value) public override virtual returns (bool) {
         address owner = _msgSender();
         if (!ValidationModule._canApprove(owner, spender, value)) {
             revert Errors.CMTAT_InvalidApproval(owner, spender, value);
@@ -230,7 +235,7 @@ abstract contract CMTAT_BASE is
         // The reason is that the public function adds only the owner address recovery
         ERC20Upgradeable._approve(owner, spender, value);
         return true;
-    }
+    }*/
 
     /*//////////////////////////////////////////////////////////////
                 Functions requiring several modules
@@ -301,38 +306,34 @@ abstract contract CMTAT_BASE is
 
     }
 
-    function _canMintByModule(
+    function canTransfer(
         address from,
         address to,
         uint256 value
-    ) internal virtual view returns (bool) {
-            return  ValidationModule._canTransferByModule(from, to, value);
-        }
-        
-
-    function _canTransferByModule(
-        address from,
-        address to,
-        uint256 value
-    ) internal virtual override view returns (bool) {
+    ) public virtual override (ValidationModule) view returns (bool) {
         if(!_checkActiveBalance(from, value)){
             return false;
         } else {
-            return  ValidationModule._canTransferByModule(from, to, value);
+            return ValidationModule.canTransfer(from, to, value);
         }
         
     }
 
+    /**
+    * @dev 
+    */
     function _mint(address account, uint256 value, bytes memory data) internal virtual override(ERC20MintModule) {
-        require(ValidationModule._canMintByModule(account), Errors.CMTAT_InvalidMint(account, value) );
+        require(ValidationModule.canMint(account, value), Errors.CMTAT_InvalidMint(account, value) );
         ERC20MintModule._mint(account, value, data);
     }
 
 
     function _burn(address account, uint256 value, bytes memory data) internal virtual override(ERC20BurnModule) {
-        require(ValidationModule._canBurnByModule(account), Errors.CMTAT_InvalidBurn(account, value) );
+        require(ValidationModule.canBurn(account, value), Errors.CMTAT_InvalidBurn(account, value) );
         ERC20BurnModule._burn(account, value, data);
     }
+
+ 
 
 
 
