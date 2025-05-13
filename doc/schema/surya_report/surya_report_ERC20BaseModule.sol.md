@@ -21,7 +21,6 @@
 | └ | transferFrom | Public ❗️ | 🛑  |NO❗️ |
 | └ | name | Public ❗️ |   |NO❗️ |
 | └ | symbol | Public ❗️ |   |NO❗️ |
-| └ | batchTransfer | Public ❗️ | 🛑  |NO❗️ |
 | └ | balanceInfo | Public ❗️ |   |NO❗️ |
 | └ | setName | Public ❗️ | 🛑  | onlyRole |
 | └ | setSymbol | Public ❗️ | 🛑  | onlyRole |

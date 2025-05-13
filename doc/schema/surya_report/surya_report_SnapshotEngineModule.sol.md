@@ -16,7 +16,7 @@
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
 | **SnapshotEngineModule** | Implementation | AuthorizationModule |||
-| └ | __SnapshotModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| └ | __SnapshotEngineModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
 | └ | snapshotEngine | Public ❗️ |   |NO❗️ |
 | └ | setSnapshotEngine | External ❗️ | 🛑  | onlyRole |
 | └ | _setSnapshotEngine | Internal 🔒 | 🛑  | |

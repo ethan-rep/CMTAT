@@ -15,14 +15,14 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **DocumentModule** | Implementation | AuthorizationModule, IERC1643 |||
-| └ | __DocumentModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| **DocumentEngineModule** | Implementation | AuthorizationModule, IERC1643 |||
+| └ | __DocumentEngineModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
 | └ | documentEngine | Public ❗️ |   |NO❗️ |
 | └ | getDocument | Public ❗️ |   |NO❗️ |
 | └ | getAllDocuments | Public ❗️ |   |NO❗️ |
 | └ | setDocumentEngine | External ❗️ | 🛑  | onlyRole |
 | └ | _setDocumentEngine | Internal 🔒 | 🛑  | |
-| └ | _getDocumentModuleStorage | Private 🔐 |   | |
+| └ | _getDocumentEngineModuleStorage | Private 🔐 |   | |
 
 
 ### Legend

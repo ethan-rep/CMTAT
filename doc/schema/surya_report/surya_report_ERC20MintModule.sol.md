@@ -15,11 +15,14 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **ERC20MintModule** | Implementation | ERC20Upgradeable, IMintERC20, IERC3643Mint, IERC7551Mint, ICMTATMint, AuthorizationModule |||
+| **ERC20MintModule** | Implementation | ERC20Upgradeable, IERC3643Mint, IERC3643BatchTransfer, IERC7551Mint, AuthorizationModule |||
 | └ | __ERC20MintModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
 | └ | mint | Public ❗️ | 🛑  | onlyRole |
 | └ | mint | Public ❗️ | 🛑  | onlyRole |
 | └ | batchMint | Public ❗️ | 🛑  | onlyRole |
+| └ | batchTransfer | Public ❗️ | 🛑  | onlyRole |
+| └ | _batchTransfer | Internal 🔒 | 🛑  | |
+| └ | _mintOverride | Internal 🔒 | 🛑  | |
 | └ | _mint | Internal 🔒 | 🛑  | |
 
 
