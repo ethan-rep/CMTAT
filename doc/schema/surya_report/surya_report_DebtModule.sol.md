@@ -15,13 +15,11 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **DebtModule** | Implementation | AuthorizationModule, IDebtEngine |||
+| **DebtModule** | Implementation | AuthorizationModule, ICMTATDebt |||
 | └ | __DebtModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
-| └ | debtEngine | Public ❗️ |   |NO❗️ |
-| └ | setDebtEngine | External ❗️ | 🛑  | onlyRole |
+| └ | setDebt | External ❗️ | 🛑  | onlyRole |
 | └ | debt | Public ❗️ |   |NO❗️ |
-| └ | creditEvents | Public ❗️ |   |NO❗️ |
-| └ | _getDebtModuleStorage | Private 🔐 |   | |
+| └ | _getDebtModuleStorage | Internal 🔒 |   | |
 
 
 ### Legend
