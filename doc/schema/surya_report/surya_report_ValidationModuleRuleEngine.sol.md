@@ -19,6 +19,7 @@
 | └ | canTransfer | Public ❗️ |   |NO❗️ |
 | └ | canTransferFrom | Public ❗️ |   |NO❗️ |
 | └ | setRuleEngine | Public ❗️ | 🛑  | onlyRole |
+| └ | _canTransfer | Internal 🔒 |   | |
 | └ | _canTransferFrom | Internal 🔒 |   | |
 | └ | _canTransferFromWithRuleEngine | Internal 🔒 |   | |
 | └ | _canTransferWithRuleEngine | Internal 🔒 |   | |
