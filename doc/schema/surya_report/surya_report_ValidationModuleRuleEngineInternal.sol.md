@@ -16,7 +16,7 @@
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
 | **ValidationModuleRuleEngineInternal** | Implementation | Initializable, ContextUpgradeable |||
-| └ | __ValidationModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| └ | __ValidationRuleEngine_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
 | └ | ruleEngine | Public ❗️ |   |NO❗️ |
 | └ | _setRuleEngine | Internal 🔒 | 🛑  | |
 | └ | _getValidationModuleRuleEngineStorage | Private 🔐 |   | |

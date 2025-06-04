@@ -5,7 +5,7 @@
 
 |  File Name  |  SHA-1 Hash  |
 |-------------|--------------|
-| ./modules/wrapper/extensions/DebtModule.sol | [object Promise] |
+| ./modules/wrapper/options/DebtModule.sol | [object Promise] |
 
 
 ### Contracts Description Table
@@ -15,9 +15,9 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **DebtModule** | Implementation | AuthorizationModule, ICMTATDebt |||
-| └ | __DebtModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| **DebtModule** | Implementation | AuthorizationModule, IDebtModule |||
 | └ | setDebt | External ❗️ | 🛑  | onlyRole |
+| └ | setDebtInstrument | External ❗️ | 🛑  | onlyRole |
 | └ | debt | Public ❗️ |   |NO❗️ |
 | └ | _getDebtModuleStorage | Internal 🔒 |   | |
 
