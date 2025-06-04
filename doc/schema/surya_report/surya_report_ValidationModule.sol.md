@@ -15,14 +15,9 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **ValidationModule** | Implementation | ValidationModuleInternal, PauseModule, EnforcementModule, IERC1404Wrapper |||
-| └ | __ValidationModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
-| └ | setRuleEngine | External ❗️ | 🛑  | onlyRole |
-| └ | messageForTransferRestriction | External ❗️ |   |NO❗️ |
-| └ | detectTransferRestriction | Public ❗️ |   |NO❗️ |
-| └ | validateTransfer | Public ❗️ |   |NO❗️ |
-| └ | _validateTransferByModule | Internal 🔒 |   | |
-| └ | _operateOnTransfer | Internal 🔒 | 🛑  | |
+| **ValidationModule** | Implementation | PauseModule, EnforcementModule |||
+| └ | _canMintBurnByModule | Internal 🔒 |   | |
+| └ | _canTransferGenericByModule | Internal 🔒 |   | |
 
 
 ### Legend

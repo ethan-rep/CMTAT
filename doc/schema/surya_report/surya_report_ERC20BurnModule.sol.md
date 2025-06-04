@@ -15,11 +15,14 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **ERC20BurnModule** | Implementation | ERC20Upgradeable, ICCIPBurnFromERC20, AuthorizationModule |||
-| └ | __ERC20BurnModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| **ERC20BurnModule** | Implementation | ERC20Upgradeable, IERC20Allowance, IBurnERC20, IERC3643Burn, IERC7551Burn, AuthorizationModule |||
 | └ | burn | Public ❗️ | 🛑  | onlyRole |
-| └ | burnBatch | Public ❗️ | 🛑  | onlyRole |
-| └ | burnFrom | Public ❗️ | 🛑  | onlyRole |
+| └ | burn | Public ❗️ | 🛑  | onlyRole |
+| └ | batchBurn | Public ❗️ | 🛑  | onlyRole |
+| └ | batchBurn | Public ❗️ | 🛑  | onlyRole |
+| └ | _batchBurn | Internal 🔒 | 🛑  | |
+| └ | _burnOverride | Internal 🔒 | 🛑  | |
+| └ | _burn | Internal 🔒 | 🛑  | |
 
 
 ### Legend

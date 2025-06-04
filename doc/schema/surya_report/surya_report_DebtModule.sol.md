@@ -5,7 +5,7 @@
 
 |  File Name  |  SHA-1 Hash  |
 |-------------|--------------|
-| ./modules/wrapper/extensions/DebtModule.sol | [object Promise] |
+| ./modules/wrapper/options/DebtModule.sol | [object Promise] |
 
 
 ### Contracts Description Table
@@ -15,13 +15,11 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **DebtModule** | Implementation | AuthorizationModule, IDebtEngine |||
-| └ | __DebtModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
-| └ | debtEngine | Public ❗️ |   |NO❗️ |
-| └ | setDebtEngine | External ❗️ | 🛑  | onlyRole |
+| **DebtModule** | Implementation | AuthorizationModule, IDebtModule |||
+| └ | setDebt | External ❗️ | 🛑  | onlyRole |
+| └ | setDebtInstrument | External ❗️ | 🛑  | onlyRole |
 | └ | debt | Public ❗️ |   |NO❗️ |
-| └ | creditEvents | Public ❗️ |   |NO❗️ |
-| └ | _getDebtModuleStorage | Private 🔐 |   | |
+| └ | _getDebtModuleStorage | Internal 🔒 |   | |
 
 
 ### Legend

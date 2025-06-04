@@ -15,8 +15,8 @@
 |:----------:|:-------------------:|:----------------:|:----------------:|:---------------:|
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
-| **PauseModule** | Implementation | PausableUpgradeable, AuthorizationModule |||
-| └ | __PauseModule_init_unchained | Internal 🔒 | 🛑  | onlyInitializing |
+| **PauseModule** | Implementation | PausableUpgradeable, AuthorizationModule, IERC3643Pause, IERC7551Pause, ICMTATDeactivate |||
+| └ | paused | Public ❗️ |   |NO❗️ |
 | └ | pause | Public ❗️ | 🛑  | onlyRole |
 | └ | unpause | Public ❗️ | 🛑  | onlyRole |
 | └ | deactivateContract | Public ❗️ | 🛑  | onlyRole |
