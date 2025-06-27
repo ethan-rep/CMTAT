@@ -16,12 +16,11 @@
 |     └      |  **Function Name**  |  **Visibility**  |  **Mutability**  |  **Modifiers**  |
 ||||||
 | **CMTATBaseERC1404** | Implementation | CMTATBaseRuleEngine, ValidationModuleERC1404 |||
-| └ | detectTransferRestriction | Public ❗️ |   |NO❗️ |
-| └ | detectTransferRestrictionFrom | Public ❗️ |   |NO❗️ |
 | └ | messageForTransferRestriction | Public ❗️ |   |NO❗️ |
 | └ | canTransfer | Public ❗️ |   |NO❗️ |
 | └ | canTransferFrom | Public ❗️ |   |NO❗️ |
 | └ | hasRole | Public ❗️ |   |NO❗️ |
+| └ | _detectTransferRestriction | Internal 🔒 |   | |
 
 
 ### Legend
